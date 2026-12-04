@@ -42,6 +42,7 @@ ol{list-style:none;margin:0;padding:6px 0 24px}
 .done .num{color:var(--mute);text-decoration:line-through}
 .done .body{opacity:.5}
 .who{font-weight:700;font-size:18px;line-height:1.25;padding-top:8px}
+.rel{font-size:14px;font-style:italic;color:var(--mute);margin-top:1px}
 .tag{display:inline-block;margin-top:3px;font-size:13px;font-weight:600;color:var(--rani);border:1px solid currentColor;border-radius:99px;padding:0 9px}
 .songs{list-style:none;margin:6px 0 2px;padding:0;overflow-wrap:anywhere}
 .songs li{padding:2px 0}
@@ -133,6 +134,10 @@ const SEED=[
 ['Me','','Ghoomar']
 ].map((s,i)=>({id:'p'+(i+1),who:s[0],tag:s[1],songs:s[2],done:false}));
 
+// Relationship to the bride, by performance ID (from the Feedback tab, 4 Dec)
+const REL={p1:'Nieces of the bride',p2:'Sister and Jiju',p3:'Bhatiji',p4:'Nieces',p5:'Elder sisters',p6:'Bua',
+p7:"Bride's Bua Ji, Mummy, Maami Ji & sister",p8:'Nieces',p9:"Bride's Bhabhi",p12:'Sister and her daughter',
+p13:"Bride's Bhabhi and brother",p18:'Friends',p19:'Friends'};
 const live=!!SCRIPT_URL, CACHE='dance-6dec-cache';
 const $=id=>document.getElementById(id), list=$('list');
 let base={},songsOpen=null,baseIds=new Set(),addOpen=false,items=[],admin=false,pin='',editing=null,fbOpen=null,drag=null,saveTimer=null,dirty=false,sending=false;
@@ -158,7 +163,7 @@ function cardHTML(it,i){
   const n=admin?`<button class="num" data-act="done" aria-label="Mark number ${i+1} as performed">${i+1}</button>`:`<div class="num">${i+1}</div>`;
   const ctl=admin?`<button data-act="up" aria-label="Move up">↑</button><button data-act="down" aria-label="Move down">↓</button><button data-act="edit">Edit</button>`:`<button data-act="songs">Edit songs</button><button data-act="fb">Feedback</button>`;
   return `<li class="card${it.done?' done':''}" data-id="${esc(it.id)}">${admin?`<button class="handle" aria-label="Drag to reorder">${grip}</button>`:''}${n}
-  <div class="body"><div class="who">${esc(it.who)}</div>${it.tag?`<span class="tag">${esc(it.tag)}</span>`:''}${songsHTML(it)}</div>
+  <div class="body"><div class="who">${esc(it.who)}</div>${REL[it.id]?`<div class="rel">${esc(REL[it.id])}</div>`:''}${it.tag?`<span class="tag">${esc(it.tag)}</span>`:''}${songsHTML(it)}</div>
   <div class="ctl">${ctl}</div>${fbOpen===it.id?fbHTML(it,i):''}${songsOpen===it.id?songsFormHTML(it,i):''}</li>`;
 }
 function songsFormHTML(it,i){
