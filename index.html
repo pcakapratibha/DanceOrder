@@ -42,6 +42,9 @@ ol{list-style:none;margin:0;padding:6px 0 24px}
 .done .num{color:var(--mute);text-decoration:line-through}
 .done .body{opacity:.5}
 .who{font-weight:700;font-size:18px;line-height:1.25;padding-top:8px}
+.play{display:inline-flex;align-items:center;gap:4px;min-height:32px;margin-top:6px;padding:0 12px;border-radius:99px;border:1px solid var(--rani);background:none;color:var(--rani);font-weight:600;font-size:14px}
+.trk{width:100%;margin-top:6px;height:40px}
+#trkbox{display:none;gap:8px;flex-wrap:wrap;align-items:center;padding:4px 0}#trkbox.show{display:flex}#trkbox input{flex:1 1 200px;width:auto}
 .rel{font-size:14px;font-style:italic;color:var(--mute);margin-top:1px}
 .tag{display:inline-block;margin-top:3px;font-size:13px;font-weight:600;color:var(--rani);border:1px solid currentColor;border-radius:99px;padding:0 9px}
 .songs{list-style:none;margin:6px 0 2px;padding:0;overflow-wrap:anywhere}
@@ -93,7 +96,9 @@ input,textarea{font:16px/1.4 Mukta,sans-serif;color:var(--ink);background:var(--
 <div class="bar"><div class="wrap">
   <button class="pri" id="add">+ Add performance</button>
   <button id="reload" hidden>Reload from sheet</button>
-</div></div>
+  <button id="trkbtn">🔒 Practice tracks</button>
+</div>
+<div class="wrap" id="trkbox"><input id="trkpw" type="password" autocomplete="current-password" placeholder="Family password for practice tracks" aria-label="Family password for practice tracks"><button class="pri" id="trkgo">Unlock</button><span class="msg" id="trkmsg"></span></div></div>
 <main class="wrap">
   <p id="status" role="status"></p>
   <p class="hint" id="hint"></p>
@@ -163,7 +168,7 @@ function cardHTML(it,i){
   const n=admin?`<button class="num" data-act="done" aria-label="Mark number ${i+1} as performed">${i+1}</button>`:`<div class="num">${i+1}</div>`;
   const ctl=admin?`<button data-act="up" aria-label="Move up">↑</button><button data-act="down" aria-label="Move down">↓</button><button data-act="edit">Edit</button>`:`<button data-act="songs">Edit songs</button><button data-act="fb">Feedback</button>`;
   return `<li class="card${it.done?' done':''}" data-id="${esc(it.id)}">${admin?`<button class="handle" aria-label="Drag to reorder">${grip}</button>`:''}${n}
-  <div class="body"><div class="who">${esc(it.who)}</div>${REL[it.id]?`<div class="rel">${esc(REL[it.id])}</div>`:''}${it.tag?`<span class="tag">${esc(it.tag)}</span>`:''}${songsHTML(it)}</div>
+  <div class="body"><div class="who">${esc(it.who)}</div>${REL[it.id]?`<div class="rel">${esc(REL[it.id])}</div>`:''}${it.tag?`<span class="tag">${esc(it.tag)}</span>`:''}${songsHTML(it)}${trk.map&&trk.map[it.id]?(trk.urls[it.id]?`<audio class="trk" controls src="${trk.urls[it.id]}"></audio>`:`<button class="play" data-act="play">🎧 ${trk.busy===it.id?'Loading…':'Play practice track'}</button>`):''}</div>
   <div class="ctl">${ctl}</div>${fbOpen===it.id?fbHTML(it,i):''}${songsOpen===it.id?songsFormHTML(it,i):''}</li>`;
 }
 function songsFormHTML(it,i){
@@ -241,6 +246,7 @@ list.addEventListener('click',e=>{
   if(a==='fb'){fbOpen=fbOpen===id?null:id;songsOpen=null;render();const t=$('f-text');t&&t.focus();return}
   if(a==='fbcancel'){fbOpen=null;render();return}
   if(a==='addcancel'){addOpen=false;render();return}
+  if(a==='play'){playTrack(id);return}
   if(!admin)return;
   if(a==='done'){it.done=!it.done;changed()}
   else if(a==='up'&&i>0){[items[i-1],items[i]]=[items[i],items[i-1]];changed()}
@@ -325,6 +331,38 @@ $('add').addEventListener('click',()=>{
 });
 $('reload').addEventListener('click',()=>{if(dirty){say('Still saving, try again in a moment');return}editing=null;load()});
 
+
+// Practice tracks: songs are stored AES-GCM encrypted in tracks/; the family password unlocks them in this browser only.
+const trk={map:null,key:null,urls:{},busy:null};
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function trkMeta(){if(!trk.meta)trk.meta=await (await fetch('tracks/tracks.json',{cache:'no-cache'})).json();return trk.meta}
+async function open_(buf,key){const b=new Uint8Array(buf);return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))}
+async function trkUnlock(raw,quiet){
+  const m=await trkMeta();let key;
+  if(raw)key=await crypto.subtle.importKey('raw',ub(raw),'AES-GCM',true,['decrypt']);
+  else{const pw=$('trkpw').value;if(!pw){$('trkmsg').textContent='Type the password first.';return}
+    $('trkmsg').textContent='Checking…';
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+    key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(m.salt),iterations:m.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},true,['decrypt'])}
+  try{await open_(ub(m.check),key)}catch(e){if(raw){store('dance-trk');return}$('trkmsg').textContent='That password is not right.';return}
+  trk.key=key;trk.map=JSON.parse(new TextDecoder().decode(await open_(ub(m.map),key)));
+  if(!raw)store('dance-trk',btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey('raw',key)))));
+  $('trkbox').classList.remove('show');$('trkpw').value='';$('trkmsg').textContent='';$('trkbtn').textContent='🎧 Tracks unlocked · Lock';
+  render();if(!quiet)say('Practice tracks unlocked on this phone');
+}
+async function playTrack(id){
+  if(trk.busy)return;trk.busy=id;render();
+  try{const r=await fetch('tracks/'+trk.map[id]);if(!r.ok)throw 0;
+    trk.urls[id]=URL.createObjectURL(new Blob([await open_(await r.arrayBuffer(),trk.key)],{type:'audio/mpeg'}));
+    trk.busy=null;render();const a=list.querySelector(`[data-id="${id}"] audio`);a&&a.play().catch(()=>{});
+  }catch(e){trk.busy=null;render();say('Couldn’t load that track. Check your connection.')}
+}
+$('trkbtn').addEventListener('click',()=>{
+  if(trk.map){trk.map=null;trk.key=null;Object.values(trk.urls).forEach(u=>URL.revokeObjectURL(u));trk.urls={};store('dance-trk');$('trkbtn').textContent='🔒 Practice tracks';render();return}
+  $('trkbox').classList.toggle('show');$('trkpw').focus()});
+$('trkgo').addEventListener('click',()=>trkUnlock().catch(()=>$('trkmsg').textContent='Couldn’t check. Try again.'));
+$('trkpw').addEventListener('keydown',e=>{if(e.key==='Enter')$('trkgo').click()});
+{const k=fetchStore('dance-trk');if(k)trkUnlock(k,true).catch(()=>{})}
 try{const c=JSON.parse(fetchStore(CACHE));if(Array.isArray(c)&&c.length)items=c}catch(e){}
 if(!items.length)items=SEED.map(x=>({...x}));
 render();load();
