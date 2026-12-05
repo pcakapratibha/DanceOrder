@@ -47,7 +47,8 @@ ol{list-style:none;margin:0;padding:6px 0 24px}
 #trkbox{display:none;gap:8px;flex-wrap:wrap;align-items:center;padding:4px 0}#trkbox.show{display:flex}#trkbox input{flex:1 1 200px;width:auto}
 .who{font-weight:700;font-size:18px;line-height:1.25;padding-top:8px}
 .tag{display:inline-block;margin-top:3px;font-size:13px;font-weight:600;color:var(--rani);border:1px solid currentColor;border-radius:99px;padding:0 9px}
-#speeches h2{font:400 26px/1.2 "Rozha One",serif;color:var(--rani);margin:28px 0 4px}
+#bridal{margin-top:8px}#bridal .card{display:block;padding:12px 16px}#bridal .who{padding-top:0}
+#bridal h2,h2.sec,#speeches h2{font:400 26px/1.2 "Rozha One",serif;color:var(--rani);margin:28px 0 4px}
 #speeches ol{list-style:none;margin:0;padding:0}
 #speeches li{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0;font-weight:700;font-size:17px}
 #speeches li::before{content:"🎤";font-size:20px}
@@ -106,6 +107,13 @@ input,textarea{font:16px/1.4 Mukta,sans-serif;color:var(--ink);background:var(--
 <main class="wrap">
   <p id="status" role="status"></p>
   <p class="hint" id="hint"></p>
+  <section id="bridal" aria-labelledby="br-h">
+    <h2 id="br-h">Bridal entry</h2>
+    <div class="card"><div class="who">👰 Bride's entry</div>
+      <ul class="songs"><li>Piya Ghar Aavenge (from 0:12)<a class="reel" href="https://www.youtube.com/watch?v=U77s8vhyl8Q" target="_blank" rel="noopener">▶ Reel</a></li></ul>
+      <div id="bridal-trk"></div></div>
+  </section>
+  <h2 class="sec">Dances</h2>
   <ol id="list"></ol>
   <section id="speeches" aria-labelledby="sp-h">
     <h2 id="sp-h">Speeches</h2>
@@ -203,13 +211,15 @@ function editHTML(it,i){
   <p class="hint" style="margin:0">For back-to-back solos write “Name – Song”. Paste reel links at the end of a song’s line. Leave a song blank or write TBD to flag it.</p>
   <div class="row"><button class="pri" data-act="save">Save</button><button data-act="cancel">Cancel</button><button class="danger" data-act="del">Delete</button></div></div></li>`;
 }
+function renderBridal(){const el=document.getElementById('bridal-trk');if(!el)return;
+  el.innerHTML=trk.map&&trk.map.bride?(trk.urls.bride?`<audio class="trk" controls src="${trk.urls.bride}"></audio>`:`<button class="play" id="bridal-play">🎧 ${trk.busy==='bride'?'Loading…':'Play practice track'}</button>`):'';}
 function render(){
   document.body.classList.toggle('admin',admin);
   if(!items.length&&!(addOpen&&!admin)){list.innerHTML=`<li class="empty">No performances yet.<br>Tap <b>+ Add performance</b> to add the first one.</li>`}else
   list.innerHTML=items.map((it,i)=>admin&&it.id===editing?editHTML(it,i):cardHTML(it,i)).join('')+(addOpen&&!admin?addHTML():'');
   let set=0,miss=0;items.forEach(it=>lines(it.songs).forEach(l=>need(l.song)?miss++:set++));
   const done=items.filter(it=>it.done).length;
-  $('stats').innerHTML=`<span><b>${items.length}</b>performances</span><span><b>${set}</b>songs set</span><span><b>${miss}</b>songs still needed</span>${done?`<span><b>${done}</b>done</span>`:''}`;
+  renderBridal();$('stats').innerHTML=`<span><b>${items.length}</b>performances</span><span><b>${set}</b>songs set</span><span><b>${miss}</b>songs still needed</span>${done?`<span><b>${done}</b>done</span>`:''}`;
   $('reload').hidden=!admin;$('add').hidden=fbOnly;$('login').hidden=fbOnly;
   if(fbOnly)$('hint').textContent='Tap Feedback to send a comment to the organisers. Adding performances and editing songs will open soon.';
   $('login').textContent=admin?'Lock editing':'Organiser login';
@@ -365,6 +375,7 @@ async function playTrack(id){
     trk.busy=null;render();const a=list.querySelector(`[data-id="${id}"] audio`);a&&a.play().catch(()=>{});
   }catch(e){trk.busy=null;render();say('Couldn’t load that track. Check your connection.')}
 }
+document.addEventListener('click',async e=>{if(e.target.closest('#bridal-play')){await playTrack('bride');const au=document.querySelector('#bridal-trk audio');au&&au.play().catch(()=>{})}});
 $('trkbtn').addEventListener('click',()=>{
   if(trk.map){trk.map=null;trk.key=null;Object.values(trk.urls).forEach(u=>URL.revokeObjectURL(u));trk.urls={};store('dance-trk');$('trkbtn').textContent='🔒 Practice tracks';render();return}
   $('trkbox').classList.toggle('show');$('trkpw').focus()});
