@@ -47,6 +47,10 @@ ol{list-style:none;margin:0;padding:6px 0 24px}
 #trkbox{display:none;gap:8px;flex-wrap:wrap;align-items:center;padding:4px 0}#trkbox.show{display:flex}#trkbox input{flex:1 1 200px;width:auto}
 .who{font-weight:700;font-size:18px;line-height:1.25;padding-top:8px}
 .tag{display:inline-block;margin-top:3px;font-size:13px;font-weight:600;color:var(--rani);border:1px solid currentColor;border-radius:99px;padding:0 9px}
+#speeches h2{font:400 26px/1.2 "Rozha One",serif;color:var(--rani);margin:28px 0 4px}
+#speeches ol{list-style:none;margin:0;padding:0}
+#speeches li{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0;font-weight:700;font-size:17px}
+#speeches li::before{content:"🎤";font-size:20px}
 .songs{list-style:none;margin:6px 0 2px;padding:0;overflow-wrap:anywhere}
 .songs li{padding:2px 0}
 .songs li b{font-weight:600;margin-right:6px}
@@ -103,6 +107,16 @@ input,textarea{font:16px/1.4 Mukta,sans-serif;color:var(--ink);background:var(--
   <p id="status" role="status"></p>
   <p class="hint" id="hint"></p>
   <ol id="list"></ol>
+  <section id="speeches" aria-labelledby="sp-h">
+    <h2 id="sp-h">Speeches</h2>
+    <ol>
+      <li>Pratibha Garg</li>
+      <li>Montu</li>
+      <li>Pooja Didi</li>
+      <li>Mama</li>
+      <li>Laura</li>
+    </ol>
+  </section>
 </main>
 <footer class="wrap foot">
   <button id="login">Organiser login</button>
