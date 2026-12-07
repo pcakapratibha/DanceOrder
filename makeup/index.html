@@ -147,7 +147,7 @@
   </div>
   <div class="payrow" style="margin-top:14px">
     <div class="field"><label for="who">Your name (sent with each update)</label><input id="who" maxlength="60" placeholder="e.g. Yasha" autocomplete="off"></div>
-    <div class="field"><label>Sync to host</label><div id="sync" class="rowcount">Ticks are sent to the host automatically.</div></div>
+    <div class="field"><label>Sync to host</label><div id="sync" class="rowcount">Each tick is sent to the host straight away.</div></div>
   </div>
 </section>
 
@@ -315,57 +315,49 @@ const SCRIPT_URL="https://script.google.com/macros/s/AKfycbyFFiBuqmNSU1oHnTShEyI
 const whoEl=document.getElementById("who"),syncEl=document.getElementById("sync");
 try{whoEl.value=localStorage.getItem("styling-tracker-who")||""}catch(e){}
 whoEl.addEventListener("input",()=>{try{localStorage.setItem("styling-tracker-who",whoEl.value)}catch(e){}});
-function summary(){
-  const out=[];
-  for(const [svc,label] of [["h","HAIR"],["d","DRAPING"]]){
-    const lines=listOf(svc).map(p=>{const ticked=DAYS.filter((_,d)=>ST.t[tkey(svc,p.n,d)]);
-      return ticked.length?"- "+p.n+(p.added?" (added on site)":"")+" ("+ticked.length+"/"+p.b+"): "+ticked.join(", "):null}).filter(Boolean);
-    out.push(label+":\n"+(lines.join("\n")||"- nothing ticked yet"));
-  }
-  const added=["h","d"].flatMap(svc=>ST.added[svc].map(p=>(svc==="h"?"Hair":"Draping")+": "+p.n+" (booked "+p.b+")"));
-  if(added.length)out.push("ADDED ON SITE:\n- "+added.join("\n- "));
-  return out.join("\n\n");
-}
-let sendT=null,sending=false,again=false;
-async function send(){
-  if(sending){again=true;return}
-  sending=true;syncEl.textContent="Sending update…";
-  const {hd,dd}=recalc();
-  try{
-    const r=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body:JSON.stringify({action:"makeup",name:(whoEl.value.trim()||"Makeup team"),hair:hd,drape:dd,text:summary(),hp:""})});
-    const d=await r.json();if(!d.ok)throw 0;
-    syncEl.textContent="Sent to host at "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
-  }catch(e){syncEl.textContent="Couldn’t send. It will try again on your next tick. Check the connection.";}
-  sending=false;if(again){again=false;send()}
-}
-function queueSend(){clearTimeout(sendT);syncEl.textContent="Update will be sent in a few seconds…";sendT=setTimeout(send,4000)}
+// Each tick or untick is sent on its own: a tick adds a row in the host's sheet, an untick removes it.
+const QKEY="styling-tracker-queue";let Q=[];try{Q=JSON.parse(localStorage.getItem(QKEY)||"[]")}catch(e){}
+const saveQ=()=>{try{localStorage.setItem(QKEY,JSON.stringify(Q))}catch(e){}};
+function push(svc,p,day,on){Q.push({svc,guest:p.n,day:+day,on,added:!!p.added,booked:p.b});saveQ();flush()}
+let flushing=false,retryT=null;
+async function flush(){
+  if(flushing)return;flushing=true;clearTimeout(retryT);
+  while(Q.length){const c=Q[0];syncEl.textContent="Sending… ("+Q.length+" to go)";
+    try{const r=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+        body:JSON.stringify({action:"tick",name:(whoEl.value.trim()||"Makeup team"),...c,hp:""})});
+      const d=await r.json();if(!d.ok&&d.error!=="bad tick")throw 0;Q.shift();saveQ()}
+    catch(e){syncEl.textContent="Couldn’t send "+Q.length+" change"+(Q.length===1?"":"s")+". Retrying shortly. Check the connection.";retryT=setTimeout(flush,15000);flushing=false;return}}
+  syncEl.textContent="All changes sent to host · "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});flushing=false}
+const personOf=(svc,n)=>listOf(svc).find(p=>p.n===n)||{n,b:1};
 document.addEventListener("change", e=>{
   const b=e.target; if(!b.matches("input[type=checkbox][data-svc]")) return;
   const k=tkey(b.dataset.svc,b.dataset.n,b.dataset.day); if(b.checked) ST.t[k]=true; else delete ST.t[k];
-  recalc(); save(); queueSend();
+  recalc(); save(); push(b.dataset.svc,personOf(b.dataset.svc,b.dataset.n),b.dataset.day,b.checked);
 });
 document.addEventListener("submit", e=>{
   const f=e.target.closest("form[data-add]"); if(!f) return; e.preventDefault();
   const svc=f.dataset.add, n=f.n.value.trim().slice(0,60), b=+f.b.value||1;
   if(!n) return;
   if(listOf(svc).some(p=>p.n.toLowerCase()===n.toLowerCase())){ f.n.value=""; f.n.placeholder=n+" is already on the list"; return; }
-  ST.added[svc].push({n,b}); save(); render(); queueSend();
+  ST.added[svc].push({n,b}); save(); render();
 });
 document.addEventListener("click", e=>{
   const r=e.target.closest("[data-rm]"); if(!r) return;
   if(!r.dataset.armed){ r.dataset.armed=1; r.textContent="Tap again to remove"; setTimeout(()=>{ if(r.isConnected){ delete r.dataset.armed; r.textContent="Remove"; } },4000); return; }
-  const svc=r.dataset.rm, n=r.dataset.n;
-  ST.added[svc]=ST.added[svc].filter(p=>p.n!==n); for(let d=0;d<3;d++) delete ST.t[tkey(svc,n,d)];
-  save(); render(); queueSend();
+  const svc=r.dataset.rm, n=r.dataset.n, p=personOf(svc,n);
+  for(let d=0;d<3;d++) if(ST.t[tkey(svc,n,d)]){ delete ST.t[tkey(svc,n,d)]; push(svc,p,d,false); }
+  ST.added[svc]=ST.added[svc].filter(x=>x.n!==n);
+  save(); render();
 });
 document.getElementById("resetBtn").addEventListener("click", ()=>{
   const b=document.getElementById("resetBtn");
   if(!b.dataset.armed){ b.dataset.armed=1; b.textContent="Tap again to clear every tick"; setTimeout(()=>{ if(b.dataset.armed){ delete b.dataset.armed; b.textContent="Clear all ticks"; } },4000); return; }
   delete b.dataset.armed; b.textContent="Clear all ticks";
-  ST.t={}; save(); render(); queueSend();
+  for(const k of Object.keys(ST.t)){ const [svc,n,d]=k.split("|"); push(svc,personOf(svc,n),d,false); }
+  ST.t={}; save(); render();
 });
 render();
+if(Q.length)flush();
 </script>
 </body>
 </html>
