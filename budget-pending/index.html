@@ -56,7 +56,7 @@ h1{font:700 30px/1.15 -apple-system,BlinkMacSystemFont,sans-serif;margin:18px 0 
     <div class="err" role="alert"></div>
   </form>
 </div>
-<script id="vault" type="application/json">{"salt": "ZfwdQmWKqX08BbjMXSyRSA==", "iv": "wVn7+TKk1NUa8Tgo", "iter": 600000, "ct": "5GWdVm3wjOdLLwsPACtQwZdt43F9Mp5mrxmLLAwLrBZOUxwUChl8C/RTjafxgZ01Yly6kopuHvxcRO4+bCyhVgDRfKLiTukWhMw8JLtWS6QsGu49hCgJWpuNIa+V1Aqur8ShthFYHCKZIlnNIfUTmpCxD/pR6nOodTtqpcHmUWECWXoIgQJtzw6z0pyB6+Rb6jP9daVFFQleyptENOScAj0WxX0QsOxhZVXoF5dFDhjxr6wNJjsUecqmTez77n5moFWykIFxpH95MvM1KR+mct8Txit1/HX0BwsDnn51QCM/VkwWSuFNAkCchcH5ZhIvcHQ+V+FJzWx6GQJo2f/5PTBHJehG1vyZjVAz3Z7bN/L/3N1uNFdTotCqJhie6j4D/WpBMDjdqTBjm8TGzlHg++v4ngS/v+FedW3Cgjsg6CLDEc2Y3xESxDY4dPfqR/PE57qoAh0X9Z0xPZvqv4CVievKSWRTY/6u0ED/DlucuzAyPV7MLxab9E6jBVebfedUkuZekAaJzKk7+eg7T/xSZ7PfBELQpagImU2v4AYb5L3mdHBFhOPaVIQYkDH1OVWC46BD1pNiafyrbh+yZfatIFYVogqQrz07tDp5rKrQAg8ch30KDvb8wzY30cH7+dv1wCPtCrsn9fib1saxr9Tfh+jIMkb3KwdLIj4="}</script>
+<script id="vault" type="application/json">{"salt": "PHTRwCG75aAETviyfW8Byw==", "iv": "+WiScGLANEj1v5lQ", "iter": 600000, "ct": "/L3UImQg/V35VOEAvSP9sLCbvP+HqgrYs2JhFRaVsPe2pFXQdibRX/m4ns+SxUzl4nD/VXXJ4IGQEsMQhCd1co6VppPMaoKl1DKmYS+Sc7qTw7XscVuJ0m348uhuDkeDgQDW30o8CuZSHO1lroM+kqVl/gN4/m/9qH88zKNDeioKiPM3+yNwK+0fhpct+HqJnRdD1WoYTlnJWAJw1d12Sb36xEliLO0dIoQiA0E/Lk+sg3vVScWEUl/dTS/TUI2uV5QuGzgtNUc74J5emq3UQfkADXXRuxIikm9ctuK4mSeVYgdHs08MlhN2KRA8Yo2Tp/+L5r0K6A/yhLOvl0N4spvP8H1v0AlutwrirIMxNwEZc5otWVaUbubzZIeqijPA/QlEMKQUCJl0m0JIxwjenK3EJ1LeGuLrQkOe+T39LNuooXxhylQbDn7ihQr282KXo+zlz1AQqEvT2rIwAKi1OdTxXj2voISItDi6ZD4wEmDyvC1Xnnat1UNnHrbF+WTzfWqBkctRSVRx+5Z7lUvmRKHjGLLF90tRmecyrd0D91bAAXpouJCezL4+GlHa/edfmV9Xd/I2Y33hBTRVTvDHpv1QaSCHvhPiEbkht2U89Wl3kqg6eMIwT/plNwEnpUt2MFmr+izsIBMWOrtmwGicxgXIiWQ2O5AGDLk="}</script>
 <script>
 (()=>{
 const V=JSON.parse(document.getElementById('vault').textContent),LK='apb-budget-pending',app=document.getElementById('app');
@@ -73,7 +73,7 @@ const foot=d=>`<p class="foot">Snapshot from the wedding dashboard · ${fd(d.aso
 function pending(d){
   app.innerHTML=`<h1>Pending bills</h1><p class="sub">Anant &amp; Pratibha · Pratap Mahal, Ajmer</p>
   <div class="big"><div class="l">Still to pay</div><div class="v">${inr(d.out)}</div></div>
-  <div class="card">${d.H.sort((a,b)=>b.out-a.out).map(h=>`<div class="row"><div class="t">${esc(h.name)}</div><div class="r due">${inr(h.out)}</div></div>`).join('')}</div>
+  <div class="card">${(()=>{const G={};for(const h of d.H){const k=h.name.split(' · ')[0];(G[k]=G[k]||[]).push(h)}return Object.values(G).sort((x,y)=>y.reduce((n,h)=>n+h.out,0)-x.reduce((n,h)=>n+h.out,0)).flatMap(g=>g.sort((x,y)=>x.name.includes(' · ')-y.name.includes(' · '))).map(h=>{const sub=h.name.includes(' · ');return `<div class="row"${sub?' style="padding-left:32px"':''}><div class="t"${sub?' style="font-weight:400"':''}>${esc(sub?'↳ '+h.name.split(' · ')[1]:h.name)}</div><div class="r due">${inr(h.out)}</div></div>`}).join('')})()}</div>
   ${foot(d)}`}
 let tab='overview';
 function full(d){const T=d.T,H=d.H;
