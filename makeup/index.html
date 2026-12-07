@@ -145,6 +145,10 @@
     <div class="stat"><span class="n">9</span><span class="l">Draping sessions booked</span></div>
     <div class="stat"><span class="n" id="doneTotal">0</span><span class="l">Sessions ticked as done</span></div>
   </div>
+  <div class="payrow" style="margin-top:14px">
+    <div class="field"><label for="who">Your name (sent with each update)</label><input id="who" maxlength="60" placeholder="e.g. Yasha" autocomplete="off"></div>
+    <div class="field"><label>Sync to host</label><div id="sync" class="rowcount">Ticks are sent to the host automatically.</div></div>
+  </div>
 </section>
 
 <!-- HAIRSTYLING -->
@@ -314,13 +318,48 @@ try{
   }
 }catch(e){ /* first visit or storage unavailable */ }
 
+const SCRIPT_URL="https://script.google.com/macros/s/AKfycbxhg__ApvhA84AzBCpuO1Rnu9wRZZc1UQvLTZPdO8IZlWXwdpQKgwcdOkupy-TFG12i/exec";
+const DAYS=["Bhajan","Shaadi","Sangeet"];
+const whoEl=document.getElementById("who"),syncEl=document.getElementById("sync");
+try{whoEl.value=localStorage.getItem("styling-tracker-who")||""}catch(e){}
+whoEl.addEventListener("input",()=>{try{localStorage.setItem("styling-tracker-who",whoEl.value)}catch(e){}});
+function summary(){
+  const out=[];let hd=0,dd=0;
+  for(const [svc,list,label] of [["h",HAIR,"HAIR"],["d",DRAPE,"DRAPING"]]){
+    const lines=[];
+    document.querySelectorAll('tbody tr').forEach(tr=>{
+      const bx=[...tr.querySelectorAll('input[type=checkbox][data-svc="'+svc+'"]')];if(!bx.length)return;
+      const ticked=bx.filter(b=>b.checked).map(b=>DAYS[+b.dataset.day]);if(!ticked.length)return;
+      const i=+bx[0].dataset.row,p=list[i];
+      lines.push("- "+(p?p.n+" ("+ticked.length+"/"+p.b+")":"Walk-up row "+(i-list.length+1)+" ("+ticked.length+")")+": "+ticked.join(", "));
+      if(svc==="h")hd+=ticked.length;else dd+=ticked.length;
+    });
+    out.push(label+":\n"+(lines.join("\n")||"- nothing ticked yet"));
+  }
+  return "Makeup team tracker update\nHair done: "+hd+" · Draping done: "+dd+" · Total: "+(hd+dd)+"\n\n"+out.join("\n\n");
+}
+let sendT=null,sending=false,again=false;
+async function send(){
+  if(sending){again=true;return}
+  sending=true;syncEl.textContent="Sending update…";
+  try{
+    const r=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({action:"feedback",id:"makeup-tracker",name:(whoEl.value.trim()||"Makeup team"),text:summary(),hp:""})});
+    const d=await r.json();if(!d.ok)throw 0;
+    syncEl.textContent="Sent to host at "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+  }catch(e){syncEl.textContent="Couldn’t send — will retry on the next tick. Check the connection.";}
+  sending=false;if(again){again=false;send()}
+}
+function queueSend(){clearTimeout(sendT);syncEl.textContent="Update will be sent in a few seconds…";sendT=setTimeout(send,4000)}
 document.addEventListener("change", e=>{
-  if(e.target.matches("input")){ recalc(); save(); }
+  if(e.target.matches("input[type=checkbox]")){ recalc(); save(); queueSend(); }
 });
 document.getElementById("resetBtn").addEventListener("click", ()=>{
+  if(!confirmClear())return;
   document.querySelectorAll("input[type=checkbox]").forEach(b=> b.checked=false);
-  recalc(); save();
+  recalc(); save(); queueSend();
 });
+function confirmClear(){const b=document.getElementById("resetBtn");if(b.dataset.armed){delete b.dataset.armed;b.textContent="Clear all ticks";return true}b.dataset.armed=1;b.textContent="Tap again to clear every tick";setTimeout(()=>{if(b.dataset.armed){delete b.dataset.armed;b.textContent="Clear all ticks"}},4000);return false}
 recalc();
 </script>
 </body>
