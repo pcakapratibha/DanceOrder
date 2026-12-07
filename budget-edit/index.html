@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Wedding budget</title>
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--ink:#1c1c1e;--sec:#6e6e73;--sep:rgba(60,60,67,.18);--blue:#0a6cdf;--pink:#c2185b;--green:#248a3d;--orange:#b25000;--red:#d70015;--fill:#e9e9ee;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#f2f2f7;--sec:#98989f;--sep:rgba(84,84,88,.5);--blue:#409cff;--pink:#ff6fa5;--green:#30d158;--orange:#ff9f0a;--red:#ff453a;--fill:#2c2c2e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.col{max-width:720px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom))}
+h1{font:700 28px/1.15 -apple-system,BlinkMacSystemFont,sans-serif;margin:16px 0 2px;letter-spacing:-.02em}
+.sub{color:var(--sec);font-size:14px;margin:0 0 12px}
+.card{background:var(--card);border-radius:16px;overflow:hidden;margin:0 0 14px}
+.gh{display:flex;justify-content:space-between;align-items:center;margin:20px 4px 8px;font-size:13px;color:var(--sec);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;justify-content:space-between;gap:14px;padding:12px 16px;border-top:.5px solid var(--sep)}
+.row:first-child{border-top:0}
+.tap{cursor:pointer}.tap:active{background:var(--fill)}
+.row .t{font-weight:500}.row .s{color:var(--sec);font-size:13px;margin-top:2px}
+.row .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.row .r .s{font-weight:400}
+.sub-h .t{padding-left:18px;font-weight:400}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 6px}
+.kpi{background:var(--card);border-radius:16px;padding:14px}
+.kpi .l{font-size:12px;color:var(--sec)}.kpi .v{font:700 19px/1.2 -apple-system,sans-serif;font-variant-numeric:tabular-nums;margin-top:4px}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--fill);margin:10px 0 6px}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;margin:6px 0 4px}
+.seg button{flex:1;border:0;background:none;color:var(--ink);font:500 14px -apple-system,sans-serif;padding:8px 10px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:6px;margin-left:6px}
+.ag{color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}.pc{color:var(--pink);background:color-mix(in srgb,var(--pink) 14%,transparent)}
+.due{color:var(--orange)}.over{color:var(--red)}.ok{color:var(--green)}
+.btn{border:0;border-radius:10px;background:var(--blue);color:#fff;font:600 15px -apple-system,sans-serif;padding:9px 14px;cursor:pointer}
+.btn.sec{background:var(--fill);color:var(--ink)}.btn.red{background:none;color:var(--red)}
+.link{background:none;border:0;color:var(--blue);font:inherit;cursor:pointer;padding:0}
+.lock{background:var(--card);border-radius:22px;padding:28px 22px;text-align:center;max-width:400px;margin:10vh auto 0;display:grid;gap:12px}
+.lock h2{margin:0;font:700 22px -apple-system,sans-serif}.lock p{margin:0;color:var(--sec);font-size:15px}
+input,select,textarea{font:16px -apple-system,sans-serif;padding:10px 12px;border:1px solid var(--sep);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.err{color:var(--red);font-size:14px;min-height:1.2em}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--sec);text-align:left}
+.who{display:flex;gap:8px}.who button{flex:1}
+dialog{border:0;border-radius:18px;padding:0;width:min(460px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog form{display:grid;gap:12px;padding:20px}
+dialog h3{margin:0;font:700 19px -apple-system,sans-serif}
+.acts{display:flex;gap:8px;justify-content:space-between;align-items:center}
+#st{position:sticky;bottom:10px;margin:16px auto 0;width:max-content;max-width:94vw;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:13px;opacity:0;transition:opacity .2s}
+#st.show{opacity:.92}
+.foot{color:var(--sec);font-size:12px;text-align:center;margin-top:18px}
+.chk{width:22px;height:22px;accent-color:var(--green);flex:0 0 auto;margin-top:2px}
+@media(max-width:520px){.kpis{grid-template-columns:1fr 1fr}.kpi:last-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="col" id="app">
+  <form class="lock" id="lockF" autocomplete="off">
+    <h2>Wedding budget</h2>
+    <p>Anant &amp; Pratibha · Pratap Mahal. Enter the password to view and edit.</p>
+    <input type="password" name="pw" placeholder="Password" aria-label="Password" required>
+    <div class="who" role="group" aria-label="Who are you?"><button type="button" class="btn sec" data-who="Anant">I’m Anant</button><button type="button" class="btn sec" data-who="Pratibha">I’m Pratibha</button></div>
+    <label style="display:flex;gap:8px;justify-content:center;align-items:center;font-size:14px;color:var(--sec)"><input type="checkbox" name="rm" style="width:auto"> Remember on this device</label>
+    <button class="btn">Open</button>
+    <div class="err" role="alert"></div>
+  </form>
+</div>
+<dialog id="dlg"><form id="dlgF" method="dialog"></form></dialog>
+<div id="st" role="status"></div>
+<script>
+(()=>{
+const URL_="https://script.google.com/macros/s/AKfycbxhg__ApvhA84AzBCpuO1Rnu9wRZZc1UQvLTZPdO8IZlWXwdpQKgwcdOkupy-TFG12i/exec";
+const LK='apb-edit';const app=document.getElementById('app'),dlg=document.getElementById('dlg'),dlgF=document.getElementById('dlgF');
+let PW='',WHO='',D=null,REV=0,BY='',tab='overview',busy=false;
+const inr=n=>'₹'+Math.round(+n||0).toLocaleString('en-IN');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fd=d=>{if(!d)return'';const t=new Date(d+'T12:00');return isNaN(t)?d:t.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
+const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const uid=()=>Math.random().toString(36).slice(2,8);
+let stT;const say=(t,ms=2600)=>{const e=document.getElementById('st');e.textContent=t;e.classList.add('show');clearTimeout(stT);if(ms)stT=setTimeout(()=>e.classList.remove('show'),ms)};
+async function api(action,extra){const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,pw:PW,who:WHO,...extra})});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function load(quiet){try{const r=await api('budgetGet');if(!r.ok)throw r;if(!r.data){app.innerHTML='<p class="sub" style="margin-top:30px">The shared budget isn’t set up yet. Pratibha’s dashboard fills it on its next sync.</p>';return}
+  const changed=r.rev!==REV;D=r.data;REV=r.rev;BY=r.by||'';if(changed||!quiet)draw()}catch(e){if(e&&e.error==='password'){lockOut('That password didn’t work.');return}if(!quiet)say('Couldn’t load the budget. Check your connection.',0)}}
+// Apply a change to the latest copy and save; on a clash, reload and apply it again once.
+async function change(fn,msg){if(busy)return;busy=true;say('Saving…',0);
+  try{let tries=0;for(;;){const d=JSON.parse(JSON.stringify(D));fn(d);const r=await api('budgetSave',{rev:REV,data:d});
+      if(r.ok){D=d;REV=r.rev;BY=WHO+' · just now';draw();say(msg||'Saved');break}
+      if(r.error==='conflict'&&tries++<1){D=r.data;REV=r.rev;continue}
+      if(r.error==='password'){lockOut('Password changed. Enter it again.');break}
+      throw r}}
+  catch(e){say('Couldn’t save. Nothing was changed. Try again.',0);load(true)}
+  busy=false}
+function calc(){const isC=h=>/contingency/i.test(h.name);
+  const H=[...D.heads].sort((a,b)=>(isC(a)-isC(b))||((+a.order||0)-(+b.order||0))).map(h=>{const ps=D.pays.filter(p=>p.head===h.name),ag=ps.filter(p=>p.by==='AG').reduce((s,p)=>s+ +p.amt,0),pc=ps.filter(p=>p.by==='PC').reduce((s,p)=>s+ +p.amt,0);return{...h,agP:ag,pcP:pc,paid:ag+pc,out:(+h.total||0)-ag-pc}});
+  const T={total:H.reduce((s,h)=>s+(+h.total||0),0),paid:H.reduce((s,h)=>s+h.paid,0),ag:H.reduce((s,h)=>s+h.agP,0),pc:H.reduce((s,h)=>s+h.pcP,0)};T.out=T.total-T.paid;T.settle=T.ag-H.reduce((s,h)=>s+h.paid*(+h.ag||0),0);return{H,T}}
+const byTag=x=>x==='AG'?'<span class="tag ag">Anant</span>':'<span class="tag pc">Pratibha</span>';
+function draw(){const{H,T}=calc();const isSub=h=>String(h.name).includes(' · ');
+  const views={
+   overview:()=>`<div class="kpis"><div class="kpi"><div class="l">Total budget</div><div class="v">${inr(T.total)}</div></div><div class="kpi"><div class="l">Paid</div><div class="v ok">${inr(T.paid)}</div></div><div class="kpi"><div class="l">Still to pay</div><div class="v due">${inr(T.out)}</div></div></div>
+    <div class="gh"><b>Between the two sides</b></div>
+    <div class="card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between;font-size:14px"><span><b style="color:var(--blue)">Anant</b> paid ${inr(T.ag)}</span><span><b style="color:var(--pink)">Pratibha</b> paid ${inr(T.pc)}</span></div>
+     <div class="bar"><i style="width:${T.paid?T.ag/T.paid*100:50}%;background:var(--blue)"></i><i style="flex:1;background:var(--pink)"></i></div>
+     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span>${Math.round(T.settle)===0?'Both sides are square on what’s been paid':T.settle>0?'Pratibha owes Anant':'Anant owes Pratibha'}</span><b style="font-size:20px">${Math.round(T.settle)===0?'✓':inr(Math.abs(T.settle))}</b></div></div>
+    <div class="gh"><b>Cost heads</b><button class="link" data-act="addHead">+ Cost head</button></div>
+    <div class="card">${H.map(h=>`<div class="row tap${isSub(h)?' sub-h':''}" data-head="${esc(h.id)}"><div><div class="t">${esc(isSub(h)?'↳ '+h.name.split(' · ').slice(1).join(' · '):h.name)}</div>${h.detail?`<div class="s">${esc(h.detail)}</div>`:''}${h.paid?`<div class="s">Anant ${inr(h.agP)} · Pratibha ${inr(h.pcP)} · Anant’s share ${Math.round((+h.ag||0)*100)}%</div>`:''}</div><div class="r">${inr(h.paid)}<div class="s">of ${+h.total?inr(h.total):'—'}</div>${h.out>0?`<div class="s due">${inr(h.out)} left</div>`:+h.total>0?'<div class="s ok">Paid in full</div>':''}</div></div>`).join('')}</div>`,
+   payments:()=>`<div class="gh"><b>${D.pays.length} payments · ${inr(T.paid)}</b><button class="btn" data-act="addPay">+ Payment</button></div><div class="card">${[...D.pays].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0).map(p=>`<div class="row tap" data-pay="${esc(p.id)}"><div><div class="t">${esc(p.head)}${byTag(p.by)}</div><div class="s">${fd(p.date)}${p.to?' · to '+esc(p.to):''}${p.mode?' · '+esc(p.mode):''}</div>${p.note?`<div class="s">${esc(p.note)}</div>`:''}</div><div class="r">${inr(p.amt)}</div></div>`).join('')}</div>`,
+   deadlines:()=>`<div class="card">${[...D.dls].sort((a,b)=>a.due<b.due?-1:1).map(x=>`<div class="row"><label style="display:flex;gap:12px;align-items:flex-start;cursor:pointer"><input type="checkbox" class="chk" data-dl="${esc(x.id)}" ${x.done?'checked':''}><span><span class="t">${esc(x.what)}</span><div class="s">${esc(x.who)} · ${fd(x.due)}</div></span></label><div class="r ${x.done?'ok':x.due<today()?'over':'due'}">${+x.amt?inr(x.amt):''}<div class="s">${x.done?'Done':x.due<today()?'Overdue':'Open'}</div></div></div>`).join('')}</div>`};
+  app.innerHTML=`<h1>Wedding budget</h1><p class="sub">Anant &amp; Pratibha · editing as <b>${esc(WHO)}</b> · <button class="link" data-act="refresh">Refresh</button></p>
+   <div class="seg">${[['overview','Overview'],['payments','Payments'],['deadlines','Deadlines']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div>
+   <div style="margin-top:12px">${views[tab]()}</div>
+   <p class="foot">Shared with Pratibha’s wedding dashboard. Last saved by ${esc(BY||'—')}.<br><button class="link" data-act="lock">Lock this page</button></p>`}
+function headOptions(sel){const isC=h=>/contingency/i.test(h.name);return [...D.heads].sort((a,b)=>(isC(a)-isC(b))||((+a.order||0)-(+b.order||0))).map(h=>`<option ${h.name===sel?'selected':''}>${esc(h.name)}</option>`).join('')}
+function openPay(p){const n=!p;p=p||{date:today(),head:D.heads[0]&&D.heads[0].name,by:WHO==='Anant'?'AG':'PC',amt:'',to:'',mode:'',note:''};
+  dlgF.innerHTML=`<h3>${n?'New payment':'Edit payment'}</h3>
+   <label class="f">Date<input type="date" name="date" value="${esc(p.date)}" required></label>
+   <label class="f">Cost head<select name="head">${headOptions(p.head)}</select></label>
+   <label class="f">Paid by<select name="by"><option value="AG" ${p.by==='AG'?'selected':''}>Anant</option><option value="PC" ${p.by==='PC'?'selected':''}>Pratibha</option></select></label>
+   <label class="f">Amount (₹)<input type="number" name="amt" min="0" step="any" inputmode="decimal" value="${esc(p.amt)}" required></label>
+   <label class="f">Paid to<input name="to" value="${esc(p.to)}"></label>
+   <label class="f">Mode / reference<input name="mode" value="${esc(p.mode)}"></label>
+   <label class="f">Notes<input name="note" value="${esc(p.note)}"></label>
+   <div class="acts">${n?'<span></span>':'<button type="button" class="btn red" data-del>Delete</button>'}<span style="display:flex;gap:8px"><button type="button" class="btn sec" data-cancel>Cancel</button><button class="btn">Save</button></span></div>`;
+  dlgF.onsubmit=e=>{e.preventDefault();const f=new FormData(dlgF),o={date:f.get('date'),head:f.get('head'),by:f.get('by'),amt:+f.get('amt')||0,to:String(f.get('to')).trim(),mode:String(f.get('mode')).trim(),note:String(f.get('note')).trim()};dlg.close();
+    if(n)change(d=>{d.pays.push({id:'w'+uid(),...o})},'Payment added');else change(d=>{const x=d.pays.find(x=>x.id===p.id);if(x)Object.assign(x,o)},'Payment saved')};
+  wire(()=>{if(confirmDel(dlgF.querySelector('[data-del]'))){dlg.close();change(d=>{d.pays=d.pays.filter(x=>x.id!==p.id)},'Payment deleted')}});dlg.showModal()}
+function openHead(h){const n=!h;h=h||{name:'',detail:'',total:'',ag:.5};
+  dlgF.innerHTML=`<h3>${n?'New cost head':esc(h.name)}</h3>
+   ${n?'<label class="f">Name<input name="name" required></label>':''}
+   <label class="f">Vendor / detail<input name="detail" value="${esc(h.detail)}"></label>
+   <label class="f">Total cost (₹)<input type="number" name="total" min="0" step="any" inputmode="decimal" value="${esc(h.total)}"></label>
+   <label class="f">Anant’s share (%)<input type="number" name="ag" min="0" max="100" step="1" value="${Math.round((+h.ag||0)*100)}"></label>
+   <div class="acts"><span></span><span style="display:flex;gap:8px"><button type="button" class="btn sec" data-cancel>Cancel</button><button class="btn">Save</button></span></div>`;
+  dlgF.onsubmit=e=>{e.preventDefault();const f=new FormData(dlgF),o={detail:String(f.get('detail')).trim(),total:+f.get('total')||0,ag:Math.min(100,Math.max(0,+f.get('ag')||0))/100};dlg.close();
+    if(n){const name=String(f.get('name')).trim();if(!name)return;change(d=>{if(d.heads.some(x=>x.name===name))return;d.heads.push({id:'w'+uid(),name,order:Math.max(0,...d.heads.filter(x=>!/contingency/i.test(x.name)).map(x=>+x.order||0))+1,...o})},'Cost head added')}
+    else change(d=>{const x=d.heads.find(x=>x.id===h.id);if(x)Object.assign(x,o)},'Saved')};
+  wire();dlg.showModal()}
+function wire(onDel){const c=dlgF.querySelector('[data-cancel]');if(c)c.onclick=()=>dlg.close();const d=dlgF.querySelector('[data-del]');if(d&&onDel)d.onclick=onDel}
+function confirmDel(b){if(b.dataset.armed)return true;b.dataset.armed=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Delete'}},4000);return false}
+function lockOut(msg){try{localStorage.removeItem(LK)}catch(e){}location.reload();}
+app.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-act],[data-pay],[data-head]');if(!t)return;
+  if(t.dataset.tab){tab=t.dataset.tab;draw()}
+  else if(t.dataset.act==='addPay')openPay();
+  else if(t.dataset.act==='addHead')openHead();
+  else if(t.dataset.act==='refresh'){load();say('Refreshed')}
+  else if(t.dataset.act==='lock')lockOut();
+  else if(t.dataset.pay)openPay(D.pays.find(x=>x.id===t.dataset.pay));
+  else if(t.dataset.head)openHead(D.heads.find(x=>x.id===t.dataset.head))});
+app.addEventListener('change',e=>{const c=e.target.closest('[data-dl]');if(!c)return;const v=c.checked,id=c.dataset.dl;change(d=>{const x=d.dls.find(x=>x.id===id);if(x)x.done=v},v?'Marked done':'Marked open')});
+const f=document.getElementById('lockF');
+f.addEventListener('click',e=>{const b=e.target.closest('[data-who]');if(!b)return;WHO=b.dataset.who;for(const x of f.querySelectorAll('[data-who]'))x.classList.toggle('sec',x!==b)});
+f.onsubmit=async e=>{e.preventDefault();const er=f.querySelector('.err');if(!WHO){er.textContent='Tap who you are first.';return}
+  PW=f.pw.value;er.textContent='Opening…';f.querySelector('button:not([data-who])').disabled=true;
+  try{const r=await api('budgetGet');if(!r.ok)throw r;if(f.rm.checked)try{localStorage.setItem(LK,JSON.stringify({pw:PW,who:WHO}))}catch(x){}
+    D=r.data;REV=r.rev;BY=r.by||'';if(!D){app.innerHTML='<p class="sub" style="margin-top:30px">The shared budget isn’t set up yet. Pratibha’s dashboard fills it on its next sync.</p>';return}draw()}
+  catch(x){er.textContent=x&&x.error==='password'?'That password didn’t work.':'Couldn’t reach the budget. Check your connection.';f.querySelector('button:not([data-who])').disabled=false}};
+try{const s=JSON.parse(localStorage.getItem(LK)||'null');if(s&&s.pw){PW=s.pw;WHO=s.who||'Pratibha';load()}}catch(e){}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D&&!busy&&!dlg.open)load(true)});
+setInterval(()=>{if(!document.hidden&&D&&!busy&&!dlg.open)load(true)},60000);
+})();
+</script>
+</body>
+</html>
