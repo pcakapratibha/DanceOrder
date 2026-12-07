@@ -56,7 +56,7 @@ h1{font:700 30px/1.15 -apple-system,BlinkMacSystemFont,sans-serif;margin:18px 0 
     <div class="err" role="alert"></div>
   </form>
 </div>
-<script id="vault" type="application/json">{"salt": "qfkuXH2ZBC/sFvqjKQxZig==", "iv": "9JyqnWX58YtIwoYf", "iter": 600000, "ct": "2JQtxn1KteZf32drptFaXviIc9OZu7m+XBOhy+3o4s7PGm4hsNzfYWXF2scOGuneU/muGMugCi54s4NsSZaRh9YQc6jOSiAeLd7tk7FfEawWFRDyiKy1EBErUIQqEnblUbaPm5uuEnXPniOLlmR3MOi195Vq8uQPUqXVx6I0MZh7maUddmhk0/o+Vgzpx0YhRiRDUqv8bHgWPsd5osPujBuielhBCauRne63HH4IFArOnAURZFoYi1JBAUp4JFjWhR4F2QuYRxDjQS5Q6cNv2aw7SbQpoX0DM9ZVMoCnA+U2l6JoJM30+b+72Bp4hMPn2N6fm3wokCN3FwXu2CzVh3mZaJvW97ugNSeFIgfNyUcUaJGBtkJiUlVQqeur1lotdJkJewleeMbdKQGjRAkx3UpPDxfz7kSxQuJr8boNTWMI6fcy82lnF1pRur+WdFfCSIUcx1x/pcyUmNLVAd5R6japhRHG68Sci8bLukIhFku3z2/hL0SdG77eLK2039vsCZZTuLjhs7Cn7KaP+k5WJREF0OpN/jGuyJPGLhdkhnhXO1uaGsA+555giIu8Ziq4cG4A9jcGeSJjcF1PcHUnFp2HTAJgtgJP6FSISocQWaJDueiVIHcBtgY="}</script>
+<script id="vault" type="application/json">{"plain": {"kind": "pending", "asof": "2026-12-07", "H": [{"name": "Photography & video", "out": 170000}, {"name": "Makeup", "out": 48000}, {"name": "Bhajan Jamming", "out": 110000}, {"name": "Bhajan Jamming · Cabs", "out": 28000}, {"name": "Baraat", "out": 40000}, {"name": "Baraat · Dhol", "out": 3000}, {"name": "DJ", "out": 25000}, {"name": "Anchor", "out": 30000}, {"name": "Chaat", "out": 25000}, {"name": "Chaat · Anant only", "out": 35000}], "out": 514000}}</script>
 <script>
 (()=>{
 const V=JSON.parse(document.getElementById('vault').textContent),LK='apb-budget-pending',app=document.getElementById('app');
@@ -69,7 +69,7 @@ async function unlock(pw){const base=await crypto.subtle.importKey('raw',new Tex
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(V.salt),iterations:V.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
   const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(V.iv)},key,b64(V.ct));return JSON.parse(new TextDecoder().decode(pt))}
 const by=x=>x==='AG'?'<span class="tag ag">Anant</span>':'<span class="tag pc">Pratibha</span>';
-const foot=d=>`<p class="foot">Snapshot from the wedding dashboard · ${fd(d.asof)}<br><button class="link" id="lockB">Lock this page</button></p>`;
+const foot=d=>`<p class="foot">Snapshot from the wedding dashboard · ${fd(d.asof)}${V.plain?'':'<br><button class="link" id="lockB">Lock this page</button>'}</p>`;
 function pending(d){
   app.innerHTML=`<h1>Pending bills</h1><p class="sub">Anant &amp; Pratibha · Pratap Mahal, Ajmer</p>
   <div class="big"><div class="l">Still to pay</div><div class="v">${inr(d.out)}</div></div>
@@ -97,6 +97,7 @@ function hook(){const b=document.getElementById('lockB');if(b)b.onclick=()=>{try
 const f=document.getElementById('lockF');
 f.onsubmit=async e=>{e.preventDefault();const er=f.querySelector('.err'),bt=f.querySelector('button');bt.disabled=true;er.textContent='Opening…';
   try{const d=await unlock(f.pw.value);if(f.rm.checked)try{localStorage.setItem(LK,f.pw.value)}catch(e){}show(d)}catch(x){er.textContent='That password didn’t work.';bt.disabled=false}};
+if(V.plain){f.remove();show(V.plain);return}
 let saved='';try{saved=localStorage.getItem(LK)||''}catch(e){}
 if(saved)unlock(saved).then(show).catch(()=>{try{localStorage.removeItem(LK)}catch(e){}});
 })();
