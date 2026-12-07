@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Pending bills</title>
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--ink:#1c1c1e;--sec:#6e6e73;--sep:rgba(60,60,67,.18);--blue:#0a6cdf;--pink:#c2185b;--green:#248a3d;--orange:#b25000;--red:#d70015;--fill:#e9e9ee;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#f2f2f7;--sec:#98989f;--sep:rgba(84,84,88,.5);--blue:#409cff;--pink:#ff6fa5;--green:#30d158;--orange:#ff9f0a;--red:#ff453a;--fill:#2c2c2e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.col{max-width:720px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom))}
+h1{font:700 30px/1.15 -apple-system,BlinkMacSystemFont,sans-serif;margin:18px 0 2px;letter-spacing:-.02em}
+.sub{color:var(--sec);font-size:14px;margin:0 0 16px}
+.card{background:var(--card);border-radius:16px;overflow:hidden;margin:0 0 14px}
+.gh{display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 8px;font-size:13px;color:var(--sec);text-transform:uppercase;letter-spacing:.04em}
+.gh b{font-weight:600}
+.row{display:flex;justify-content:space-between;gap:14px;padding:12px 16px;border-top:.5px solid var(--sep)}
+.row:first-child{border-top:0}
+.row .t{font-weight:500}.row .s{color:var(--sec);font-size:13px;margin-top:2px}
+.row .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.row .r .s{font-weight:400}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 6px}
+.kpi{background:var(--card);border-radius:16px;padding:14px}
+.kpi .l{font-size:12px;color:var(--sec)}.kpi .v{font:700 20px/1.2 -apple-system,sans-serif;font-variant-numeric:tabular-nums;margin-top:4px}
+.big{background:var(--card);border-radius:16px;padding:18px 16px;margin:0 0 14px}
+.big .l{color:var(--sec);font-size:14px}.big .v{font:700 34px/1.1 -apple-system,sans-serif;font-variant-numeric:tabular-nums;margin-top:4px;color:var(--orange)}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--fill);margin:10px 0 6px}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;margin:6px 0 4px;overflow-x:auto}
+.seg button{flex:1;border:0;background:none;color:var(--ink);font:500 14px -apple-system,sans-serif;padding:8px 10px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:6px;margin-left:6px}
+.ag{color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}.pc{color:var(--pink);background:color-mix(in srgb,var(--pink) 14%,transparent)}
+.due{color:var(--orange)}.over{color:var(--red)}.ok{color:var(--green)}
+.lock{background:var(--card);border-radius:22px;padding:30px 22px;text-align:center;max-width:400px;margin:12vh auto 0;display:grid;gap:12px}
+.lock h2{margin:0;font:700 22px -apple-system,sans-serif}.lock p{margin:0;color:var(--sec);font-size:15px}
+.lock input[type=password]{font:17px -apple-system,sans-serif;padding:12px 14px;border:1px solid var(--sep);border-radius:12px;background:var(--bg);color:var(--ink);width:100%}
+.lock button{min-height:48px;border:0;border-radius:12px;background:var(--blue);color:#fff;font:600 16px -apple-system,sans-serif;cursor:pointer}
+.lock .err{color:var(--red);font-size:14px;min-height:1.2em}
+.lock label{display:flex;gap:8px;justify-content:center;align-items:center;font-size:14px;color:var(--sec)}
+.foot{color:var(--sec);font-size:12px;text-align:center;margin-top:24px}
+.link{background:none;border:0;color:var(--blue);font:inherit;cursor:pointer;padding:0}
+@media(max-width:520px){.kpis{grid-template-columns:1fr 1fr}.kpi:last-child{grid-column:1/-1}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="col" id="app">
+  <form class="lock" id="lockF" autocomplete="off">
+    <h2>Pending bills</h2>
+    <p>Anant &amp; Pratibha · Pratap Mahal. Enter the password to open.</p>
+    <input type="password" name="pw" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
+    <label><input type="checkbox" name="rm"> Remember on this device</label>
+    <button>Open</button>
+    <div class="err" role="alert"></div>
+  </form>
+</div>
+<script id="vault" type="application/json">{"salt": "fIN5AIQBvqIey4y4HSDACQ==", "iv": "mMPobz7rT9lrPRuO", "iter": 600000, "ct": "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"}</script>
+<script>
+(()=>{
+const V=JSON.parse(document.getElementById('vault').textContent),LK='apb-budget-pending',app=document.getElementById('app');
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fd=d=>{if(!d)return'';const t=new Date(d+'T12:00');return isNaN(t)?d:t.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
+const today=new Date().toISOString().slice(0,10);
+async function unlock(pw){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(V.salt),iterations:V.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(V.iv)},key,b64(V.ct));return JSON.parse(new TextDecoder().decode(pt))}
+const by=x=>x==='AG'?'<span class="tag ag">Anant</span>':'<span class="tag pc">Pratibha</span>';
+const foot=d=>`<p class="foot">Snapshot from the wedding dashboard · ${fd(d.asof)}<br><button class="link" id="lockB">Lock this page</button></p>`;
+function pending(d){
+  const open=d.H.filter(h=>h.out>0),nos=d.H.filter(h=>!(h.total>0));
+  app.innerHTML=`<h1>Pending bills</h1><p class="sub">Anant &amp; Pratibha · Pratap Mahal, Ajmer</p>
+  <div class="big"><div class="l">Still to pay</div><div class="v">${inr(d.out)}</div><div class="s" style="color:var(--sec);font-size:13px;margin-top:4px">${open.length} vendor${open.length===1?'':'s'} with a balance</div></div>
+  <div class="gh"><b>By vendor</b><span>balance</span></div>
+  <div class="card">${open.sort((a,b)=>b.out-a.out).map(h=>`<div class="row"><div><div class="t">${esc(h.name)}</div><div class="s">${esc(h.detail)}</div><div class="s">${inr(h.total)} total · ${inr(h.paid)} paid</div></div><div class="r due">${inr(h.out)}</div></div>`).join('')}</div>
+  ${d.dls.length?`<div class="gh"><b>Payment dates</b><span>from contracts</span></div><div class="card">${d.dls.map(x=>`<div class="row"><div><div class="t">${esc(x.what)}</div><div class="s">${esc(x.who)} · due ${fd(x.due)}</div></div><div class="r ${x.due<today?'over':'due'}">${inr(x.amt)}</div></div>`).join('')}</div>`:''}
+  ${nos.length?`<div class="gh"><b>Amount not set yet</b></div><div class="card">${nos.map(h=>`<div class="row"><div><div class="t">${esc(h.name)}</div>${h.detail?`<div class="s">${esc(h.detail)}</div>`:''}</div><div class="r" style="color:var(--sec)">—</div></div>`).join('')}</div>`:''}
+  ${foot(d)}`}
+let tab='overview';
+function full(d){const T=d.T,H=d.H;
+  const views={
+   overview:()=>`<div class="kpis"><div class="kpi"><div class="l">Total budget</div><div class="v">${inr(T.total)}</div></div><div class="kpi"><div class="l">Paid</div><div class="v ok">${inr(T.paid)}</div></div><div class="kpi"><div class="l">Outstanding</div><div class="v due">${inr(T.out)}</div></div></div>
+    <div class="gh"><b>Between the two sides</b><span>split per cost head</span></div>
+    <div class="card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between;font-size:14px"><span><b style="color:var(--blue)">Anant</b> paid ${inr(T.ag)}</span><span><b style="color:var(--pink)">Pratibha</b> paid ${inr(T.pc)}</span></div>
+     <div class="bar"><i style="width:${T.paid?T.ag/T.paid*100:50}%;background:var(--blue)"></i><i style="flex:1;background:var(--pink)"></i></div>
+     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span>${Math.round(T.settle)===0?'Both sides are square on what’s been paid':T.settle>0?'Pratibha owes Anant':'Anant owes Pratibha'}</span><b style="font-size:20px">${Math.round(T.settle)===0?'✓':inr(Math.abs(T.settle))}</b></div></div>
+    <div class="gh"><b>Cost heads</b><span>paid / total</span></div>
+    <div class="card">${H.map(h=>`<div class="row"><div><div class="t">${esc(h.name)}</div><div class="s">${esc(h.detail)}</div>${h.paid?`<div class="s">Anant ${inr(h.agP)} · Pratibha ${inr(h.pcP)} · split ${Math.round(h.ag*100)}/${100-Math.round(h.ag*100)}</div>`:''}</div><div class="r">${inr(h.paid)}<div class="s">of ${h.total?inr(h.total):'—'}</div>${h.out>0?`<div class="s due">${inr(h.out)} left</div>`:h.total>0?'<div class="s ok">Paid in full</div>':''}</div></div>`).join('')}</div>`,
+   payments:()=>`<div class="gh"><b>${d.pays.length} transactions</b><span>${inr(T.paid)}</span></div><div class="card">${d.pays.map(p=>`<div class="row"><div><div class="t">${esc(p.head)}${by(p.by)}</div><div class="s">${fd(p.date)}${p.to?' · to '+esc(p.to):''}${p.mode?' · '+esc(p.mode):''}</div>${p.note?`<div class="s">${esc(p.note)}</div>`:''}</div><div class="r">${inr(p.amt)}</div></div>`).join('')}</div>`,
+   deadlines:()=>`<div class="card">${d.dls.map(x=>`<div class="row"><div><div class="t">${x.done?'✓ ':''}${esc(x.what)}</div><div class="s">${esc(x.who)} · ${fd(x.due)}</div><div class="s">${esc(x.src)}</div></div><div class="r ${x.done?'ok':x.due<today?'over':'due'}">${x.amt?inr(x.amt):''}<div class="s">${x.done?'Done':x.due<today?'Overdue':'Open'}</div></div></div>`).join('')}</div>`,
+   contacts:()=>`<div class="card">${d.contacts.map(c=>`<div class="row"><div><div class="t">${esc(c.name)}</div><div class="s">${esc(c.head)}${c.note?' · '+esc(c.note):''}</div></div><div class="r">${c.phone?`<a href="tel:${esc(c.phone)}" style="color:var(--blue)">${esc(c.phone)}</a>`:''}</div></div>`).join('')}</div>`};
+  const draw=()=>{app.innerHTML=`<h1>Wedding budget</h1><p class="sub">Anant &amp; Pratibha · Pratap Mahal, Ajmer</p>
+    <div class="seg">${[['overview','Overview'],['payments','Transactions'],['deadlines','Deadlines'],['contacts','Contacts']].map(([k,l])=>`<button data-v="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div>
+    <div style="margin-top:12px">${views[tab]()}</div>${foot(d)}`;
+    for(const b of app.querySelectorAll('[data-v]'))b.onclick=()=>{tab=b.dataset.v;draw()};hook()};draw()}
+function show(d){(d.kind==='full'?full:pending)(d);hook()}
+function hook(){const b=document.getElementById('lockB');if(b)b.onclick=()=>{try{localStorage.removeItem(LK)}catch(e){}location.reload()}}
+const f=document.getElementById('lockF');
+f.onsubmit=async e=>{e.preventDefault();const er=f.querySelector('.err'),bt=f.querySelector('button');bt.disabled=true;er.textContent='Opening…';
+  try{const d=await unlock(f.pw.value);if(f.rm.checked)try{localStorage.setItem(LK,f.pw.value)}catch(e){}show(d)}catch(x){er.textContent='That password didn’t work.';bt.disabled=false}};
+let saved='';try{saved=localStorage.getItem(LK)||''}catch(e){}
+if(saved)unlock(saved).then(show).catch(()=>{try{localStorage.removeItem(LK)}catch(e){}});
+})();
+</script>
+</body>
+</html>
