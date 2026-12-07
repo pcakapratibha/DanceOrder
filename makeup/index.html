@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hairstyling &amp; Draping Tracker — Gupta/Chhimpa Wedding</title>
+<style>
+  :root{
+    box-sizing:border-box;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+    --bg:#fbf8f4;
+    --surface:#ffffff;
+    --surface-2:#f5efe7;
+    --ink:#2a2420;
+    --ink-soft:#6b5f55;
+    --line:#e2d7c9;
+    --accent:#8c2f39;
+    --accent-soft:#f3e3e4;
+    --gold:#a67c2e;
+    --warn-bg:#fdf3e0;
+    --warn-ink:#8a5a12;
+    color-scheme:light;
+  }
+  :root:not([data-theme="light"]){}
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#1a1613; --surface:#241f1b; --surface-2:#2e2822; --ink:#f0e8e0;
+      --ink-soft:#b6a797; --line:#413830; --accent:#e08c95; --accent-soft:#3a2326;
+      --gold:#d8b163; --warn-bg:#3a2e18; --warn-ink:#e8c88a;
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#1a1613; --surface:#241f1b; --surface-2:#2e2822; --ink:#f0e8e0;
+    --ink-soft:#b6a797; --line:#413830; --accent:#e08c95; --accent-soft:#3a2326;
+    --gold:#d8b163; --warn-bg:#3a2e18; --warn-ink:#e8c88a;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html{scroll-padding-top:env(safe-area-inset-top,0px)}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    line-height:1.5; font-size:15px;
+  }
+  .wrap{max-width:1000px;margin:0 auto;padding:28px 18px 60px}
+  header.masthead{border-bottom:2px solid var(--accent);padding-bottom:16px;margin-bottom:22px}
+  .eyebrow{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    text-transform:uppercase;letter-spacing:.14em;font-size:11px;color:var(--gold);font-weight:700}
+  h1{font-size:clamp(22px,4.5vw,30px);margin:6px 0 4px;letter-spacing:-.01em}
+  .sub{color:var(--ink-soft);font-size:14px;margin:0}
+
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:0 0 20px}
+  .panel h2{font-size:15px;margin:0 0 10px;font-family:ui-sans-serif,system-ui,sans-serif;
+    text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft)}
+
+  .stats{display:flex;flex-wrap:wrap;gap:10px}
+  .stat{flex:1 1 150px;background:var(--surface-2);border-radius:8px;padding:10px 12px}
+  .stat .n{font-size:24px;font-weight:700;color:var(--accent);display:block;line-height:1.1}
+  .stat .l{font-size:12px;color:var(--ink-soft);font-family:ui-sans-serif,system-ui,sans-serif}
+
+  .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;
+    border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-bottom:22px}
+  table{border-collapse:collapse;width:100%;min-width:720px}
+  caption{text-align:left;padding:14px 16px 10px;font-size:16px;font-weight:700;color:var(--accent);
+    background:var(--surface);border-bottom:1px solid var(--line)}
+  caption small{display:block;font-weight:400;font-size:12px;color:var(--ink-soft);margin-top:3px;
+    font-family:ui-sans-serif,system-ui,sans-serif}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+  .dayhint{display:block;font-weight:400;font-size:10px;letter-spacing:.04em;opacity:.75;text-transform:none}
+  thead th{background:var(--surface-2);font-family:ui-sans-serif,system-ui,sans-serif;font-size:11px;
+    text-transform:uppercase;letter-spacing:.07em;color:var(--ink-soft);font-weight:700;white-space:nowrap}
+  tbody tr:last-child td{border-bottom:none}
+  td.name{font-weight:600;white-space:nowrap}
+  td.ctr,th.ctr{text-align:center}
+  .booked{display:inline-block;min-width:22px;text-align:center;background:var(--accent-soft);
+    color:var(--accent);border-radius:20px;padding:1px 9px;font-weight:700;font-size:13px}
+  input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);cursor:pointer;margin:0}
+  .sigline{display:block;min-width:110px;border-bottom:1px solid var(--line);height:20px}
+  .flag{color:var(--warn-ink);background:var(--warn-bg);border-radius:4px;padding:1px 6px;
+    font-size:11px;font-family:ui-sans-serif,system-ui,sans-serif;margin-left:6px;white-space:nowrap}
+  .chip{display:inline-block;background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--line);
+    border-radius:4px;padding:1px 6px;font-size:11px;font-family:ui-sans-serif,system-ui,sans-serif;
+    margin-left:6px;white-space:nowrap}
+  .rowcount{font-family:ui-sans-serif,system-ui,sans-serif;font-size:13px;color:var(--ink-soft)}
+  .rowcount b{color:var(--ink)}
+  tr.full td{background:var(--surface-2)}
+  tr.full td.name{color:var(--ink-soft)}
+  input[type=checkbox]:disabled{opacity:.3;cursor:not-allowed}
+  .quota{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:4px;
+    padding:1px 6px;font-size:10.5px;font-family:ui-sans-serif,system-ui,sans-serif;margin-left:6px;
+    text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+  tr:not(.full) .quota{display:none}
+
+  .payrow{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+  .field{flex:1 1 150px}
+  .field label{display:block;font-size:12px;color:var(--ink-soft);margin-bottom:4px;
+    font-family:ui-sans-serif,system-ui,sans-serif}
+  .field input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;
+    background:var(--bg);color:var(--ink);font-size:15px;font-family:inherit}
+  .grand{flex:1 1 180px;background:var(--accent-soft);border-radius:8px;padding:10px 12px}
+  .grand .n{font-size:22px;font-weight:700;color:var(--accent);display:block}
+  .grand .l{font-size:12px;color:var(--ink-soft);font-family:ui-sans-serif,system-ui,sans-serif}
+
+  .notes{font-size:13.5px;color:var(--ink-soft)}
+  .notes li{margin-bottom:6px}
+  button.reset{font-family:ui-sans-serif,system-ui,sans-serif;font-size:13px;padding:8px 14px;
+    border:1px solid var(--line);background:var(--surface-2);color:var(--ink-soft);border-radius:7px;cursor:pointer}
+  footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);
+    font-size:12px;color:var(--ink-soft);font-family:ui-sans-serif,system-ui,sans-serif}
+
+  @media print{
+    :root{--bg:#fff;--surface:#fff;--surface-2:#f4f4f4;--ink:#000;--ink-soft:#444;--line:#999;
+      --accent:#000;--accent-soft:#eee;--gold:#555;--warn-bg:#f0f0f0;--warn-ink:#333}
+    body{font-size:11.5px}
+    .wrap{max-width:none;padding:0}
+    .noprint{display:none !important}
+    .tablewrap{overflow:visible;break-inside:auto;page-break-inside:auto}
+    table{min-width:0}
+    input[type=checkbox]{-webkit-appearance:none;appearance:none;width:14px;height:14px;
+      border:1.2px solid #000;border-radius:2px;background:#fff}
+    input[type=checkbox]:checked::after{content:"\2713";display:block;text-align:center;
+      font-size:12px;line-height:12px}
+    tr{page-break-inside:avoid}
+    .sigline{min-width:90px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="masthead">
+  <div class="eyebrow">Makeup &amp; Styling Team — Service Sheet</div>
+  <h1>Hairstyling &amp; Draping Tracker</h1>
+  <p class="sub">Anant &amp; Pratibha Wedding · Pratap Mahal, Ajmer · Bhajan 8 Dec · Shaadi &amp; Sangeet 9 Dec 2026</p>
+</header>
+
+<section class="panel noprint">
+  <h2>At a glance</h2>
+  <div class="stats">
+    <div class="stat"><span class="n">14</span><span class="l">Guests needing services</span></div>
+    <div class="stat"><span class="n">22</span><span class="l">Hairstyling sessions booked</span></div>
+    <div class="stat"><span class="n">9</span><span class="l">Draping sessions booked</span></div>
+    <div class="stat"><span class="n" id="doneTotal">0</span><span class="l">Sessions ticked as done</span></div>
+  </div>
+</section>
+
+<!-- HAIRSTYLING -->
+<div class="tablewrap">
+<table>
+  <caption>Hairstyling
+    <small>Tick the box for each function where the service is actually delivered, then take the guest's initials. Do not exceed the booked count without the host's approval.</small>
+  </caption>
+  <thead>
+    <tr>
+      <th>Guest name</th>
+      <th class="ctr">Booked</th>
+      <th class="ctr">Bhajan<br><span class="dayhint">Tue 8 Dec</span></th>
+      <th class="ctr">Shaadi<br><span class="dayhint">Wed 9 Dec</span></th>
+      <th class="ctr">Sangeet<br><span class="dayhint">Wed 9 Dec</span></th>
+      <th class="ctr">Done</th>
+      <th>Guest initials</th>
+    </tr>
+  </thead>
+  <tbody id="hairBody"></tbody>
+</table>
+</div>
+
+<!-- DRAPING -->
+<div class="tablewrap">
+<table>
+  <caption>Saree / Dupatta Draping
+    <small>Same rule: one tick per function where the service is delivered, initials alongside.</small>
+  </caption>
+  <thead>
+    <tr>
+      <th>Guest name</th>
+      <th class="ctr">Booked</th>
+      <th class="ctr">Bhajan<br><span class="dayhint">Tue 8 Dec</span></th>
+      <th class="ctr">Shaadi<br><span class="dayhint">Wed 9 Dec</span></th>
+      <th class="ctr">Sangeet<br><span class="dayhint">Wed 9 Dec</span></th>
+      <th class="ctr">Done</th>
+      <th>Guest initials</th>
+    </tr>
+  </thead>
+  <tbody id="drapeBody"></tbody>
+</table>
+</div>
+
+<section class="panel">
+  <h2>Sign-off</h2>
+  <div class="payrow">
+    <div class="grand"><span class="n" id="hairDone">0</span><span class="l">Hairstyling delivered</span></div>
+    <div class="grand"><span class="n" id="drapeDone">0</span><span class="l">Draping delivered</span></div>
+    <div class="grand"><span class="n" id="allDone">0</span><span class="l">Total sessions delivered</span></div>
+  </div>
+  <p class="notes" style="margin:16px 0 0">
+    Verified by (makeup team lead): <span class="sigline" style="min-width:180px"></span>
+    &nbsp;&nbsp; Approved by (host): <span class="sigline" style="min-width:180px"></span>
+    &nbsp;&nbsp; Date: <span class="sigline" style="min-width:110px"></span>
+  </p>
+</section>
+
+<section class="panel">
+  <h2>Notes for the team</h2>
+  <ul class="notes">
+    <li><b>Counts come from three WhatsApp polls</b> (23-member, 27-member and 36-member groups). Only a handful of people responded, so expect walk-up requests on site — log those in the blank rows at the bottom of each table.</li>
+    <li><b>Advanced hairstyling</b> is required by Ridhi Gupta (all three functions) and Kamlesh Aunty (Bhajan). These rows are marked in the table.</li>
+    <li><b>Duplicate poll votes resolved by the host:</b> Ritika Dubai is confirmed for 3 hairstyling functions and Neena Mausi for 2.</li>
+    <li>Guests who booked fewer than 3 functions did not say <em>which</em> ones. Confirm their chosen functions at check-in on 8 December.</li>
+    <li><b>Each guest is capped at their booked count.</b> Once a guest’s boxes reach that number the row locks and no further service can be ticked. Untick a box to correct a mistake. Anything beyond the booked count needs the host’s approval and should be written into a blank row at the foot of the table.</li>
+  </ul>
+  <p class="noprint" style="margin-bottom:0"><button class="reset" id="resetBtn">Clear all ticks</button></p>
+</section>
+
+<footer>Prepared from poll responses as of 7 December 2026. Print or export to PDF for the on-site copy.</footer>
+</div>
+
+<script>
+const HAIR = [
+  {n:"Pratibha (Bride)",   b:1, note:"Bhajan only"},
+  {n:"Kamlesh Aunty",      b:1, note:"Bhajan \u2014 advanced hair"},
+  {n:"Ridhi Gupta",        b:3, note:"Advanced hair"},
+  {n:"Ritika Dubai",       b:3},
+  {n:"Chaya Mausi",        b:3},
+  {n:"Nikita",             b:2},
+  {n:"Ayesha",             b:2},
+  {n:"Hansika Agra",       b:2},
+  {n:"Neena Mausi",        b:2},
+  {n:"Charu Didi",         b:2},
+  {n:"Neetu Bhabhi",       b:1}
+];
+const DRAPE = [
+  {n:"Pratibha (Bride)",   b:1, note:"Bhajan only"},
+  {n:"Roopam Harshawat",   b:3},
+  {n:"Ridhi Gupta",        b:1},
+  {n:"Neetu Bhabhi",       b:1},
+  {n:"Chaya Mausi",        b:1},
+  {n:"Palak Bumb",         b:1},
+  {n:"Sanchita Bupa",      b:1}
+];
+const EXTRA_ROWS = 4;
+
+function buildRow(svc, i, p){
+  const tr = document.createElement("tr");
+  const blank = !p;
+  const name = blank ? '<span class="sigline" style="min-width:140px"></span>' :
+    p.n + (p.note ? '<span class="chip">'+p.note+'</span>' : '')
+        + (p.f ? '<span class="flag">'+p.f+'</span>' : '');
+  const booked = blank ? '<span class="sigline" style="min-width:30px"></span>' :
+    '<span class="booked">'+p.b+'</span>';
+  let boxes = "";
+  for (let d=0; d<3; d++){
+    boxes += '<td class="ctr"><input type="checkbox" data-svc="'+svc+'" data-row="'+i+'" data-day="'+d+'"></td>';
+  }
+  tr.innerHTML =
+    '<td class="name">'+name+'</td>'+
+    '<td class="ctr">'+booked+'</td>'+ boxes +
+    '<td class="ctr rowcount"><b class="cnt" data-svc="'+svc+'" data-row="'+i+'">0</b>'+
+      (blank ? '' : ' / '+p.b+'<span class="quota">Full</span>')+'</td>'+
+    '<td><span class="sigline"></span></td>';
+  tr.dataset.booked = blank ? "99" : p.b;
+  return tr;
+}
+
+function render(list, bodyId, svc){
+  const body = document.getElementById(bodyId);
+  list.forEach((p,i)=> body.appendChild(buildRow(svc,i,p)));
+  for (let k=0;k<EXTRA_ROWS;k++) body.appendChild(buildRow(svc, list.length+k, null));
+}
+render(HAIR,"hairBody","h");
+render(DRAPE,"drapeBody","d");
+
+const KEY = "wedding-styling-tracker-v5";
+let canSave = true;
+
+function recalc(){
+  let hd=0, dd=0;
+  document.querySelectorAll("tbody tr").forEach(tr=>{
+    const boxes = tr.querySelectorAll("input[type=checkbox]");
+    if(!boxes.length) return;
+    let c=0; boxes.forEach(b=>{ if(b.checked) c++; });
+    const booked = Number(tr.dataset.booked);
+    const full = c >= booked;
+    boxes.forEach(b=>{ b.disabled = full && !b.checked; });
+    tr.classList.toggle("full", full && booked < 99);
+    const cnt = tr.querySelector(".cnt");
+    if(cnt) cnt.textContent = c;
+    if(boxes[0].dataset.svc === "h") hd += c; else dd += c;
+  });
+  document.getElementById("hairDone").textContent = hd;
+  document.getElementById("drapeDone").textContent = dd;
+  document.getElementById("allDone").textContent = hd + dd;
+  document.getElementById("doneTotal").textContent = hd + dd;
+}
+
+function save(){
+  if(!canSave) return;
+  const ticks = [];
+  document.querySelectorAll("input[type=checkbox]").forEach((b,i)=>{ if(b.checked) ticks.push(i); });
+  try{
+    localStorage.setItem(KEY, JSON.stringify({t: ticks}));
+  }catch(e){ canSave = false; }
+}
+
+try{
+  const raw = localStorage.getItem(KEY);
+  if(raw){
+    const s = JSON.parse(raw);
+    const boxes = document.querySelectorAll("input[type=checkbox]");
+    (s.t||[]).forEach(i=>{ if(boxes[i]) boxes[i].checked = true; });
+  }
+}catch(e){ /* first visit or storage unavailable */ }
+
+document.addEventListener("change", e=>{
+  if(e.target.matches("input")){ recalc(); save(); }
+});
+document.getElementById("resetBtn").addEventListener("click", ()=>{
+  document.querySelectorAll("input[type=checkbox]").forEach(b=> b.checked=false);
+  recalc(); save();
+});
+recalc();
+</script>
+</body>
+</html>
